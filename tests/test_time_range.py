@@ -164,7 +164,7 @@ def test_parse_step_accepts_durations_and_numerics(
 @pytest.mark.parametrize("bad", [0, -1, "0", "-5", "0s", "-15s", True])
 def test_parse_step_rejects_nonpositive(bad: object) -> None:
     with pytest.raises(TimeRangeError):
-        parse_step(bad)  # type: ignore[arg-type]
+        parse_step(bad)  # ty: ignore[invalid-argument-type]
 
 
 def test_parse_range_defaults(now: datetime) -> None:

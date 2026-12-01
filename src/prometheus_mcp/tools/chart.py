@@ -91,7 +91,7 @@ _EMPTY_HINT = (
 
 def _parse_value(raw: object) -> float | None:
     try:
-        value = float(raw)  # type: ignore[arg-type]
+        value = float(raw)  # ty: ignore[invalid-argument-type]
     except TypeError, ValueError:
         return None
     return None if math.isnan(value) else value
