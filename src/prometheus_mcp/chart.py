@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, cast
 
-import asciichartpy  # pyright: ignore[reportMissingTypeStubs]
+import asciichartpy
 
 __all__ = [
     "ChartSeries",
@@ -33,7 +33,7 @@ __all__ = [
 # asciichartpy has no type information, so give its one function a type here.
 _plot = cast(
     Callable[[Any, dict[str, Any]], str],
-    asciichartpy.plot,  # pyright: ignore[reportUnknownMemberType]
+    asciichartpy.plot,
 )
 
 
