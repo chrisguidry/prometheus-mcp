@@ -1,12 +1,10 @@
 # prometheus-mcp
 
-An MCP server for querying multiple Prometheus instances, with full
-PromQL passthrough and ASCII-art charts so agents can _see_ the shape of
-a metric.
+An MCP server for querying multiple Prometheus instances. It passes
+PromQL through unchanged and can chart a metric over time as plain text.
 
-Configure one MCP server, point it at any number of Prometheus backends
-(dev / staging / prod, per-customer, per-region, etc.), and let an agent
-pick the right one by short slug on every tool call.
+Configure named backends for your environments, customers, or regions.
+An agent uses the name, or slug, to select a backend for each query.
 
 ## Status
 
@@ -68,11 +66,10 @@ message (for example, `parse error: unexpected end of input`), so an
 agent can fix its next call. Unexpected errors reach the client without
 their details.
 
-The tools are designed around a workflow that keeps an agent's context
-small: discover what a server contains, look at the *shape* of a metric
-with a cheap ASCII chart, then zoom into a narrow window with a raw
-query only when exact values matter. The server publishes this workflow
-as MCP instructions so agents pick it up automatically.
+To keep query results small, use the discovery tools to find a metric
+and chart it over the period you care about. Query a narrower window
+when you need the exact values. The server includes these steps in its
+MCP instructions.
 
 ### Discovery
 
@@ -152,8 +149,7 @@ its usual 30 seconds for the answer.
 Vector and matrix results page by series (`series_limit` /
 `series_offset`); each series's samples pass through untouched. An
 empty result carries a `hint` explaining the likely reasons: the
-metric may not exist, or it may simply have no samples in that window.
-An agent then doesn't mistake an outage for a metric that never was.
+metric may be missing, or it may have no samples in that window.
 
 ### Chart
 
@@ -161,11 +157,9 @@ An agent then doesn't mistake an outage for a metric that never was.
 | ------------- | ------------------------------------------------------- |
 | `chart_range` | Run a range query and render the result as ASCII art.   |
 
-`chart_range` is the recommended first step for any question about how
-a metric behaves over time: it compresses a range query into a few
-hundred tokens where the raw samples would cost tens of thousands. The
-chart arrives as plain text — expression title, per-series legend,
-plot, timestamp caption — ready to read or pass along:
+`chart_range` summarizes a range query in a text plot with the query
+expression, a legend for each series, and timestamps. Use it to see how
+a metric changes over time without sending every sample to the client.
 
 ```
 sum(go_memstats_heap_alloc_bytes)
@@ -194,16 +188,14 @@ another call, and the y-axis precision adapts to both the magnitude and
 the spread of the data, so tightly-clustered metrics still show
 variation.
 
-Absent data stays absent: stretches with no samples render as blank
-space instead of an interpolated line, and the legend reports what
-fraction of the window had no data — so an outage looks like an outage,
-not a smooth ramp between the samples on either side.
+The chart leaves gaps where there are no samples. The legend reports
+the fraction of the window with missing data.
 
-`max_series` (default 5) refuses to draw if too many series come back
-— an over-plotted chart isn't useful. Instead of a series dump, the
-refusal summarizes label cardinalities (e.g. `instance: 5, mode: 8`)
-with a few example series, so the next call can aggregate with
-`sum by (...)`, filter with label selectors, or wrap in `topk(...)`.
+When a query returns more than `max_series` series (5 by default),
+`chart_range` returns label cardinalities (for example,
+`instance: 5, mode: 8`) and a few example series. Use them to aggregate
+with `sum by (...)`, filter with label selectors, or limit the results
+with `topk(...)`.
 
 ## Configure your MCP client
 
